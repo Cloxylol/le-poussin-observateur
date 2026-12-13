@@ -4,10 +4,12 @@ import { ChevronLeft, Edit2, Trash2, Calendar, MapPin, Eye, Compass, CalendarRan
 import { observationService } from '../services/observationService';
 import { db } from '../../../db/database';
 import { formatDate } from '../../../lib/date';
-import { INITIAL_BIRD_SPECIES } from '../../../data/birdSpecies';
+import { findSpeciesByName } from '../../../data/birdSpecies';
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import Badge from '../../../components/ui/Badge';
+import LazyObservationsMap from '../../map/components/LazyObservationsMap';
+import { hasCoordinates } from '../../map/mapUtils';
 import type { Observation } from '../types';
 import type { Outing } from '../../outings/types';
 
@@ -72,9 +74,7 @@ export const ObservationDetailPage: React.FC = () => {
   }
 
   // Find species emoji
-  const matchedSpecies = INITIAL_BIRD_SPECIES.find(
-    (s) => s.commonName.toLowerCase() === observation.speciesName.toLowerCase()
-  );
+  const matchedSpecies = findSpeciesByName(observation.speciesName);
   const emoji = matchedSpecies?.emoji || '🪶';
 
   return (
@@ -162,6 +162,9 @@ export const ObservationDetailPage: React.FC = () => {
         <h2 className="font-serif text-2xl font-black text-sage-950 mb-1">
           {observation.speciesName}
         </h2>
+        {matchedSpecies?.scientificName && (
+          <p className="text-xs italic text-sage-500 mb-2">{matchedSpecies.scientificName}</p>
+        )}
         {observation.count && observation.count > 1 ? (
           <Badge variant="terracotta" className="font-mono text-sm py-0.5 px-3">
             Nombre d'individus : {observation.count}
@@ -237,6 +240,11 @@ export const ObservationDetailPage: React.FC = () => {
           </div>
         )}
       </Card>
+
+      {/* Mini map */}
+      {hasCoordinates(observation) && (
+        <LazyObservationsMap observations={[observation]} heightClassName="h-48" showDetailLink={false} scrollWheelZoom={false} />
+      )}
 
       {/* Free notes */}
       {observation.notes && (

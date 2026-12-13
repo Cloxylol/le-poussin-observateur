@@ -2,7 +2,10 @@ import React, { useState, useRef } from 'react';
 import { Download, Upload, Trash2, ShieldAlert, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 import exportService from '../services/exportService';
 import importService from '../services/importService';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../../db/database';
+import { formatDate } from '../../../lib/date';
+import { formatDaysSince, getBackupStatus, getLastExportAt } from '../services/backupReminder';
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 
@@ -18,12 +21,18 @@ export const SettingsPage: React.FC = () => {
   const [showConfirmReset, setShowConfirmReset] = useState(false);
   const [resetCodeInput, setResetCodeInput] = useState('');
 
+  // Backup status (re-read after each export)
+  const [lastExportAt, setLastExportAtState] = useState<string | null>(() => getLastExportAt());
+  const observations = useLiveQuery(() => db.observations.toArray()) || [];
+  const backupStatus = getBackupStatus(lastExportAt, observations);
+
   // Export Data
   const handleExport = async () => {
     setSuccessMsg(null);
     setErrorMsg(null);
     try {
       await exportService.exportData();
+      setLastExportAtState(getLastExportAt());
       setSuccessMsg("Données exportées avec succès.");
     } catch (err: any) {
       console.error(err);
@@ -126,6 +135,31 @@ export const SettingsPage: React.FC = () => {
           <p className="text-xs text-sage-600 leading-relaxed">
             Le Poussin Observateur stocke vos observations directement sur votre téléphone. Pour éviter de perdre vos données si vous changez d'appareil ou effacez l'historique de votre navigateur, exportez régulièrement des sauvegardes.
           </p>
+
+          <div
+            className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs border ${
+              backupStatus.isDue
+                ? 'bg-terracotta-50 border-terracotta-200 text-terracotta-800'
+                : 'bg-sage-50 border-sage-100 text-sage-700'
+            }`}
+          >
+            <span>
+              Dernier export :{' '}
+              <strong>{formatDaysSince(backupStatus.daysSinceExport)}</strong>
+              {lastExportAt && backupStatus.daysSinceExport !== null && (
+                <span className="opacity-70"> ({formatDate(lastExportAt, 'dd/MM/yyyy')})</span>
+              )}
+            </span>
+            {backupStatus.changesSinceExport > 0 ? (
+              <span className="font-semibold whitespace-nowrap">
+                {backupStatus.changesSinceExport} à sauvegarder
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 font-semibold whitespace-nowrap">
+                <CheckCircle2 className="w-3.5 h-3.5" /> À jour
+              </span>
+            )}
+          </div>
 
           <div className="grid grid-cols-2 gap-3 mt-1">
             <Button

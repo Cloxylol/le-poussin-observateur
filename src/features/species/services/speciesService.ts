@@ -1,5 +1,6 @@
 import { db } from '../../../db/database';
 import type { BirdSpecies } from '../types';
+import { matchesSearch } from '../../../lib/search';
 
 export const speciesService = {
   async getSpecies(): Promise<BirdSpecies[]> {
@@ -11,10 +12,9 @@ export const speciesService = {
   },
 
   async searchSpecies(query: string): Promise<BirdSpecies[]> {
-    if (!query) return this.getSpecies();
-    const normalizedQuery = query.toLowerCase().trim();
+    if (!query.trim()) return this.getSpecies();
     return db.species
-      .filter((s) => s.commonName.toLowerCase().includes(normalizedQuery))
+      .filter((s) => matchesSearch(s.commonName, query) || matchesSearch(s.scientificName, query))
       .toArray();
   }
 };

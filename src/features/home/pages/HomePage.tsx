@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus, Compass, Sparkles, Feather } from 'lucide-react';
+import { Plus, Compass, Sparkles, Feather, Download, ChevronRight } from 'lucide-react';
 import { db } from '../../../db/database';
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import ObservationCard from '../../observations/components/ObservationCard';
+import { formatDaysSince, getBackupStatus, getLastExportAt } from '../../settings/services/backupReminder';
 
 export const HomePage: React.FC = () => {
   // Query observations from Dexie
@@ -25,6 +26,9 @@ export const HomePage: React.FC = () => {
     (a, b) => new Date(b.observedAt).getTime() - new Date(a.observedAt).getTime()
   );
   const lastObservation = sortedObservations[0];
+
+  // Backup reminder
+  const backupStatus = getBackupStatus(getLastExportAt(), observations);
 
   // Soft nature quotes for the travel diary feel
   const quotes = [
@@ -52,6 +56,29 @@ export const HomePage: React.FC = () => {
           Note tes observations en chemin et garde la mémoire de chaque chant, chaque nid et chaque envolée sauvage.
         </p>
       </div>
+
+      {/* Backup reminder */}
+      {backupStatus.isDue && (
+        <Link
+          to="/settings"
+          className="flex items-center gap-3 bg-terracotta-50 border border-terracotta-200 rounded-2xl px-4 py-3 text-terracotta-800 active:bg-terracotta-100 transition-colors"
+        >
+          <Download className="w-5 h-5 text-terracotta-600 flex-shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold font-serif">
+              {backupStatus.daysSinceExport === null
+                ? 'Ton carnet n’a jamais été sauvegardé'
+                : `Dernier export ${formatDaysSince(backupStatus.daysSinceExport)}`}
+            </p>
+            <p className="text-xs text-terracotta-700">
+              {backupStatus.changesSinceExport}{' '}
+              {backupStatus.changesSinceExport > 1 ? 'observations non sauvegardées' : 'observation non sauvegardée'}
+              {' '}· Exporter maintenant
+            </p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-terracotta-500 flex-shrink-0" />
+        </Link>
+      )}
 
       {/* Stats Section */}
       <div className="grid grid-cols-2 gap-4">

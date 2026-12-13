@@ -23,15 +23,16 @@ installable sur l'écran d'accueil, utilisable hors ligne, sans compte et sans s
 
 | | |
 |---|---|
-| 🏡 **Accueil** | Nombre d'observations, nombre d'espèces vues, dernière observation, et une petite phrase nature. |
-| 🪶 **Observations** | Espèce (avec suggestions), date et heure, lieu, nombre d'individus, comportement, habitat, notes, **photo** (compressée) et **géolocalisation** en un geste. Création, modification, suppression. |
+| 🏡 **Accueil** | Nombre d'observations, nombre d'espèces vues, dernière observation, rappel de sauvegarde si besoin, et une petite phrase nature. |
+| 🪶 **Observations** | Espèce (suggestions parmi ~120 espèces courantes en France, recherche sans accents, nom scientifique), date et heure, lieu, nombre d'individus, comportement, habitat, notes, **photo** (compressée) et **géolocalisation** en un geste. Création, modification, suppression. |
+| 🗺️ **Carte** | Toutes les observations géolocalisées sur une carte OpenStreetMap, filtrable par sortie. |
 | 📖 **Espèces** | Chaque espèce vue, son nombre d'observations et la date de première rencontre. |
 | 🚲 **Sorties** | Regroupe tes observations par sortie : *ViaRhôna sud*, *Miribel-Jonage*, *Dombes*… |
-| ⚙️ **Réglages** | Export et import **JSON** pour sauvegarder tes données, remise à zéro avec confirmation. |
+| ⚙️ **Réglages** | Export et import **JSON** pour sauvegarder tes données, date du dernier export, remise à zéro avec confirmation. |
 
 ### 📱 Pensée pour le terrain
 
-- **Hors ligne** : tout fonctionne sans réseau, une fois l'app chargée.
+- **Hors ligne** : tout fonctionne sans réseau une fois l'app chargée, sauf le fond de carte.
 - **Installable** : sur iPhone, *Safari → Partager → Sur l'écran d'accueil*.
 - **Privée** : les données restent sur ton appareil (IndexedDB). Rien n'est envoyé nulle part.
 
@@ -52,6 +53,7 @@ Un esprit de carnet de voyage, avec une palette douce :
 - **[React Router](https://reactrouter.com)** (hash router, compatible GitHub Pages)
 - **[Dexie.js](https://dexie.org)** pour IndexedDB
 - **[vite-plugin-pwa](https://vite-pwa-org.netlify.app)** pour le mode installable et hors ligne
+- **[Leaflet](https://leafletjs.com)** + **[react-leaflet](https://react-leaflet.js.org)** pour la carte
 - **[lucide-react](https://lucide.dev)** pour les icônes, **[date-fns](https://date-fns.org)** pour les dates
 
 ## 🚀 Démarrer en local

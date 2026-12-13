@@ -11,6 +11,7 @@ import OutingsPage from '../features/outings/pages/OutingsPage';
 import AddOutingPage from '../features/outings/pages/AddOutingPage';
 import OutingDetailPage from '../features/outings/pages/OutingDetailPage';
 import SettingsPage from '../features/settings/pages/SettingsPage';
+import MapPage from '../features/map/pages/MapPage';
 
 export const router = createHashRouter([
   {
@@ -31,6 +32,10 @@ export const router = createHashRouter([
           {
             path: 'add',
             element: <AddObservationPage />
+          },
+          {
+            path: 'map',
+            element: <MapPage />
           },
           {
             path: 'edit/:id',

@@ -14,13 +14,11 @@ export class PoussinObservateurDB extends Dexie {
     super(DB_NAME);
     this.version(DB_VERSION).stores(SCHEMA);
     
-    // Seed initial bird species if table is empty (handles pre-existing DBs)
+    // Synchronise la liste d'espèces de référence à chaque ouverture :
+    // ajoute les nouvelles espèces et complète les anciennes (nom scientifique, famille).
     this.on('ready', async () => {
       try {
-        const count = await this.species.count();
-        if (count === 0) {
-          await this.species.bulkAdd(INITIAL_BIRD_SPECIES);
-        }
+        await this.species.bulkPut(INITIAL_BIRD_SPECIES);
       } catch (err) {
         console.error("Erreur d'initialisation des espèces:", err);
       }

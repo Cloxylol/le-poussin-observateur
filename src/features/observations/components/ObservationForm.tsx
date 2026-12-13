@@ -11,6 +11,7 @@ import Select from '../../../components/ui/Select';
 import Textarea from '../../../components/ui/Textarea';
 import Card from '../../../components/ui/Card';
 import type { Observation } from '../types';
+import { matchesSearch } from '../../../lib/search';
 
 interface ObservationFormProps {
   initialData?: Partial<Observation>;
@@ -26,7 +27,9 @@ export const ObservationForm: React.FC<ObservationFormProps> = ({
   isSubmitting = false
 }) => {
   // Queries
-  const speciesList = useLiveQuery(() => db.species.toArray()) || [];
+  const speciesList = useLiveQuery(async () =>
+    (await db.species.toArray()).sort((a, b) => a.commonName.localeCompare(b.commonName, 'fr'))
+  ) || [];
   const outingsList = useLiveQuery(() => db.outings.toArray()) || [];
 
   // Helper to format ISO string to local datetime-local string (YYYY-MM-DDTHH:MM)
@@ -90,9 +93,7 @@ export const ObservationForm: React.FC<ObservationFormProps> = ({
       return;
     }
 
-    const filtered = speciesList.filter(s => 
-      s.commonName.toLowerCase().includes(val.toLowerCase())
-    );
+    const filtered = speciesList.filter(s => matchesSearch(s.commonName, val) || matchesSearch(s.scientificName, val));
     setSuggestions(filtered);
     setShowSuggestions(true);
   };
@@ -201,9 +202,7 @@ export const ObservationForm: React.FC<ObservationFormProps> = ({
               if (speciesName.trim() === '') {
                 setSuggestions(speciesList);
               } else {
-                const filtered = speciesList.filter(s => 
-                  s.commonName.toLowerCase().includes(speciesName.toLowerCase())
-                );
+                const filtered = speciesList.filter(s => matchesSearch(s.commonName, speciesName) || matchesSearch(s.scientificName, speciesName));
                 setSuggestions(filtered);
               }
               setShowSuggestions(true);
@@ -219,7 +218,12 @@ export const ObservationForm: React.FC<ObservationFormProps> = ({
                 onClick={() => handleSuggestionClick(s.commonName)}
                 className="px-4 py-2.5 hover:bg-sage-50 cursor-pointer flex items-center justify-between text-sage-950 transition-colors"
               >
-                <span>{s.commonName}</span>
+                <span className="flex flex-col min-w-0">
+                  <span>{s.commonName}</span>
+                  {s.scientificName && (
+                    <span className="text-[11px] italic text-sage-500">{s.scientificName}</span>
+                  )}
+                </span>
                 <span className="text-base">{s.emoji || '🪶'}</span>
               </li>
             ))}

@@ -4,7 +4,7 @@ import { MapPin, Calendar, Eye, Compass, Image as ImageIcon } from 'lucide-react
 import Card from '../../../components/ui/Card';
 import Badge from '../../../components/ui/Badge';
 import { formatDate, formatRelativeTime } from '../../../lib/date';
-import { INITIAL_BIRD_SPECIES } from '../../../data/birdSpecies';
+import { findSpeciesByName } from '../../../data/birdSpecies';
 import type { Observation } from '../types';
 
 interface ObservationCardProps {
@@ -15,9 +15,7 @@ export const ObservationCard: React.FC<ObservationCardProps> = ({
   observation
 }) => {
   // Find matching emoji
-  const matchedSpecies = INITIAL_BIRD_SPECIES.find(
-    (s) => s.commonName.toLowerCase() === observation.speciesName.toLowerCase()
-  );
+  const matchedSpecies = findSpeciesByName(observation.speciesName);
   const emoji = matchedSpecies?.emoji || '🪶';
 
   return (

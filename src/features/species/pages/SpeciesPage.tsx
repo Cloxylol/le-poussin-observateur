@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Search, Eye, Calendar, X } from 'lucide-react';
 import { db } from '../../../db/database';
-import { INITIAL_BIRD_SPECIES } from '../../../data/birdSpecies';
+import { findSpeciesByName } from '../../../data/birdSpecies';
 import { formatDate } from '../../../lib/date';
+import { matchesSearch } from '../../../lib/search';
 import Input from '../../../components/ui/Input';
 import Card from '../../../components/ui/Card';
 import Badge from '../../../components/ui/Badge';
@@ -46,9 +47,7 @@ export const SpeciesPage: React.FC = () => {
   // Convert map to array and match emoji
   const speciesStats: SpeciesStat[] = Array.from(speciesStatsMap.entries()).map(
     ([name, stats]) => {
-      const matchedSpecies = INITIAL_BIRD_SPECIES.find(
-        (s) => s.commonName.toLowerCase() === name.toLowerCase()
-      );
+      const matchedSpecies = findSpeciesByName(name);
       return {
         name,
         emoji: matchedSpecies?.emoji || '🪶',
@@ -60,7 +59,7 @@ export const SpeciesPage: React.FC = () => {
 
   // Filter based on search query
   const filteredStats = speciesStats.filter((stat) =>
-    stat.name.toLowerCase().includes(searchQuery.toLowerCase().trim())
+    matchesSearch(stat.name, searchQuery)
   );
 
   // Sort: count descending, then name alphabetically

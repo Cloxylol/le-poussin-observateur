@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Search, Plus, X } from 'lucide-react';
+import { Search, Plus, X, Map as MapIcon } from 'lucide-react';
 import { db } from '../../../db/database';
 import ObservationList from '../components/ObservationList';
 import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
+import { matchesSearch } from '../../../lib/search';
 
 export const ObservationsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -16,15 +17,9 @@ export const ObservationsPage: React.FC = () => {
   ) || [];
 
   // Filter observations based on search query (speciesName or locationName)
-  const filteredObservations = observations.filter((obs) => {
-    const searchLower = searchQuery.toLowerCase().trim();
-    if (!searchLower) return true;
-    
-    const speciesMatch = obs.speciesName.toLowerCase().includes(searchLower);
-    const locationMatch = obs.locationName?.toLowerCase().includes(searchLower) || false;
-    
-    return speciesMatch || locationMatch;
-  });
+  const filteredObservations = observations.filter(
+    (obs) => matchesSearch(obs.speciesName, searchQuery) || matchesSearch(obs.locationName, searchQuery)
+  );
 
   return (
     <div className="flex flex-col gap-4 py-4 font-sans">
@@ -33,12 +28,20 @@ export const ObservationsPage: React.FC = () => {
         <h1 className="text-xl font-serif font-bold text-sage-950">
           Carnet d'observations
         </h1>
+        <div className="flex gap-2">
+        <Link to="/observations/map">
+          <Button size="sm" variant="outline" className="flex items-center gap-1">
+            <MapIcon className="w-4 h-4" />
+            Carte
+          </Button>
+        </Link>
         <Link to="/observations/add">
           <Button size="sm" className="flex items-center gap-1">
             <Plus className="w-4 h-4" />
             Ajouter
           </Button>
         </Link>
+        </div>
       </div>
 
       {/* Search Input */}

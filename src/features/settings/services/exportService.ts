@@ -1,4 +1,5 @@
 import { db } from '../../../db/database';
+import { setLastExportAt } from './backupReminder';
 
 export const exportService = {
   async exportData(): Promise<void> {
@@ -27,6 +28,7 @@ export const exportService = {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    setLastExportAt();
   }
 };
 

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronLeft, Info } from 'lucide-react';
 import { db } from '../../../db/database';
-import { INITIAL_BIRD_SPECIES } from '../../../data/birdSpecies';
+import { findSpeciesByName } from '../../../data/birdSpecies';
 import Button from '../../../components/ui/Button';
 import ObservationCard from '../../observations/components/ObservationCard';
 
@@ -23,9 +23,7 @@ export const SpeciesDetailPage: React.FC = () => {
   }, [speciesName]) || [];
 
   // Match emoji & information from static list
-  const matchedSpecies = INITIAL_BIRD_SPECIES.find(
-    (s) => s.commonName.toLowerCase() === speciesName.toLowerCase()
-  );
+  const matchedSpecies = findSpeciesByName(speciesName);
   
   const emoji = matchedSpecies?.emoji || '🪶';
 
@@ -54,6 +52,12 @@ export const SpeciesDetailPage: React.FC = () => {
         <h2 className="font-serif text-xl font-bold text-sage-950 mb-1">
           {speciesName}
         </h2>
+        {matchedSpecies?.scientificName && (
+          <p className="text-xs italic text-sage-500 mb-2">
+            {matchedSpecies.scientificName}
+            {matchedSpecies.family && <span className="not-italic"> · {matchedSpecies.family}</span>}
+          </p>
+        )}
         <span className="text-xs font-semibold text-terracotta-600 bg-terracotta-50 px-3 py-0.5 rounded-full border border-terracotta-100 font-sans">
           {observations.length} {observations.length > 1 ? 'observations' : 'observation'}
         </span>
