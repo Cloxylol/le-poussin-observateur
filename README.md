@@ -68,6 +68,8 @@ npm run dev
 | `npm run dev` | Serveur de développement |
 | `npm run build` | Vérification TypeScript + build de production dans `dist/` |
 | `npm run preview` | Prévisualise le build |
+| `npm test` | Lance les tests (Vitest) |
+| `npm run test:watch` | Tests en mode watch |
 | `npm run lint` | Lint avec oxlint |
 | `npm run deploy` | Build puis publication sur GitHub Pages (`gh-pages`) |
 
