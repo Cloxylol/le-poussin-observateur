@@ -31,8 +31,7 @@ export const HomePage: React.FC = () => {
     "« La nature n'est pas un endroit à visiter. C'est notre maison. » — Gary Snyder",
     "« Trois détails d'oiseau font le printemps. » — Christian Bobin",
     "« Les oiseaux ont inventé les chansons pour que nous sachions qu'ils existent. »",
-    "« Pour voir un oiseau, il faut faire partie du silence. » — Robert Lynd",
-    "« L'oiseau a son nid, l'araignée sa toile, et l'homme l'amitié. » — William Blake"
+    "« Pour voir un oiseau, il faut faire partie du silence. » — Robert Lynd"
   ];
 
   // Pick a random quote based on the day or random index
